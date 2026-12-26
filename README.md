@@ -22,10 +22,6 @@ One red circle follows the page as it scrolls. It's the dot on the "i" in Michae
 
 If someone's device asks for less motion, the circle doesn't travel. Every stop shows its own still dot.
 
-## Weights on the page
-
-The numbers in the Strength Block pictures are samples, not anyone's real training weights. Keep it that way when you replace a screenshot.
-
 ## Credits
 
 The fonts are Dela Gothic One and Figtree, both under the SIL Open Font License. Their licenses are in `fonts/`.
