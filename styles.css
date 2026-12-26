@@ -353,9 +353,10 @@ body {
 .d-shots .bg {
   background: #10111a;
 }
+/* The two widths match the pictures' shapes (16:9 and 1.38:1), so both come out equally tall. */
 .d-shots .g {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.778fr) minmax(0, 1.38fr);
   gap: clamp(12px, 1.7cqw, 26px);
 }
 .d-shots figure img {
@@ -370,19 +371,7 @@ body {
   color: #c5c7d3;
 }
 .d-shots figure:nth-child(1) {
-  grid-column: 1/13;
-}
-.d-shots figure:nth-child(2) {
-  grid-column: 1/8;
-}
-.d-shots figure:nth-child(3) {
-  grid-column: 8/13;
-  align-self: end;
-}
-.d-shots figure:nth-child(3) img {
-  aspect-ratio: 1.38;
-  object-fit: cover;
-  object-position: 0 0;
+  grid-column: 1 / -1;
 }
 
 .d-str {
@@ -688,10 +677,7 @@ body {
     padding-bottom: 44px;
   }
   .d-shots figure:nth-child(n) {
-    grid-column: 1/13;
-  }
-  .d-shots figure:nth-child(n + 2) img {
-    aspect-ratio: auto;
+    grid-column: 1 / -1;
   }
   .d-shots .g {
     gap: 30px 0;
