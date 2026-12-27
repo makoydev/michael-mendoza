@@ -159,6 +159,30 @@ body {
 .d.live .anchor > .d-svg {
   visibility: hidden;
 }
+/* The view through the eyepiece opens from the middle of the dot, like an iris. */
+.d-eye {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(calc(var(--open, 1) * 48.9%));
+  background: #000;
+}
+.d-eye img {
+  position: absolute;
+  inset: 1%;
+  width: 98%;
+  height: 98%;
+  border-radius: 50%;
+  transition: opacity 0.18s;
+}
+.blink .d-eye img {
+  opacity: 0;
+}
+.mover .d-eye {
+  --open: 0;
+}
+.d.live .anchor > .d-eye {
+  opacity: 0;
+}
 
 .d-hero {
   min-height: min(900px, 56.5cqw);
@@ -171,6 +195,10 @@ body {
   align-items: center;
   padding-top: 26px;
   gap: 16px;
+}
+/* The box around the giant name reaches up over the menu, so the menu goes on top. */
+.d .d-nav {
+  z-index: 4;
 }
 .d-nav div {
   display: flex;
@@ -570,6 +598,112 @@ body {
   color: #5c2630;
 }
 
+.d-bt {
+  color: #fff;
+  padding-bottom: 4cqw;
+}
+.d-bt .bg {
+  background: #08080c;
+}
+.d-bt h2 {
+  font-size: 19.6cqw;
+  line-height: 0.8;
+  padding-top: 0.42em;
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+.d-bt h2 small {
+  display: block;
+  font-size: 0.3em;
+  line-height: 1;
+  margin-top: 0.3em;
+  margin-left: 0.08em;
+  letter-spacing: -0.02em;
+}
+.d-view {
+  min-height: 47cqw;
+}
+.d-view .anchor {
+  width: 58cqw;
+  left: 39.2cqw;
+  top: 17.5cqw;
+}
+.d-point {
+  width: 31cqw;
+  padding: 3cqw 0;
+}
+.d-point > p:first-child {
+  font-size: 21px;
+}
+.d-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 28px 0 16px;
+}
+.d-bt button {
+  background: #262838;
+  color: #fff;
+}
+.d-bt button:hover,
+.d-bt button[aria-pressed="true"] {
+  background: #fff;
+  color: #08080c;
+}
+.d-seen {
+  font-size: 17px;
+  color: #b9bbc8;
+}
+/* The picture fades into the night, and the text sits over the faded part. The dot leaves behind it. */
+.d-bench {
+  display: grid;
+  align-items: center;
+}
+.d-bench > * {
+  grid-area: 1 / 1;
+}
+.d-bench > img {
+  position: relative;
+  z-index: 3;
+  justify-self: end;
+  width: 76cqw;
+  height: auto;
+  margin-right: calc(var(--px) * -1);
+  -webkit-mask:
+    linear-gradient(90deg, transparent 4%, #000 34%),
+    linear-gradient(transparent, #000 16% 74%, transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    linear-gradient(90deg, transparent 4%, #000 34%),
+    linear-gradient(transparent, #000 16% 74%, transparent);
+  mask-composite: intersect;
+}
+.d-bcopy {
+  width: 36cqw;
+}
+.d-bcopy p {
+  font-size: 21px;
+}
+.d-bcopy h3 {
+  font-size: clamp(26px, 2.5cqw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  padding: 0 0 0.45em;
+}
+.d-bcopy .note {
+  font-size: 17px;
+  margin-top: 12px;
+  color: #b9bbc8;
+}
+.d .btn.w {
+  background: #fff;
+  color: #08080c;
+}
+.d .btn.l {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
 .d-end {
   min-height: 640px;
   display: flex;
@@ -748,11 +882,53 @@ body {
     margin: 0;
     align-self: start;
   }
+  .d-bt h2 {
+    font-size: 18.6cqw;
+    padding-top: 0.7em;
+  }
+  .d-bt h2 small {
+    font-size: 0.5em;
+  }
+  .d-view {
+    padding-top: 97cqw;
+  }
+  .d-view .anchor {
+    width: 94cqw;
+    left: 3cqw;
+    top: 42cqw;
+  }
+  .d-point {
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+  .d-point > p:first-child {
+    order: 1;
+    padding-top: 26px;
+  }
+  .d-bench {
+    display: block;
+    padding-bottom: 50px;
+  }
+  .d-bench > img {
+    display: block;
+    width: 130cqw;
+    margin: 0 0 0 calc(-30cqw - var(--px));
+  }
+  .d-bcopy {
+    width: auto;
+  }
   .d-end {
     min-height: 430px;
   }
   .d-end .big {
     font-size: 14.4cqw;
+  }
+}
+@container (max-width: 480px) {
+  .d-nav a span {
+    display: none;
   }
 }
 @container (max-width: 350px) {

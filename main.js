@@ -9,6 +9,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 // Without JavaScript or with reduced motion, each mark shows its own still dot.
 const mover = find('[data-mover]')
 const plate = mover.querySelector('.d-plate')
+const moverEye = mover.querySelector('.d-eye')
+const moverView = moverEye.querySelector('img')
+const view = find('[data-view]')
 const marks = findAll('[data-a]')
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value))
 const ease = t => t * t * (3 - 2 * t)
@@ -27,16 +30,21 @@ function placeDot() {
       y,
       width: mark.offsetWidth,
       isPlate: 'plate' in mark.dataset,
+      isEye: 'eye' in mark.dataset,
       at: clamp(y - innerHeight / 2, 0, lastScroll),
+      // The dot rests on the eyepiece for a while, so there's time to look around.
+      rest: 'eye' in mark.dataset ? innerHeight * 0.3 : 0,
     }
   })
   let i = 0
   while (i < points.length - 2 && -top > points[i + 1].at) i++
   const [from, to] = [points[i], points[i + 1]]
-  const t = clamp((-top - from.at) / Math.max(1, to.at - from.at))
+  const start = from.at + from.rest
+  const end = to.at - to.rest
+  const t = clamp((-top - start) / Math.max(1, end - start))
   const mix = (a, b) => a + (b - a) * ease(t)
   // On long trips the dot shrinks on the way, so it doesn't cover the page.
-  const isLong = to.at - from.at > innerHeight * 1.6
+  const isLong = from.isEye || to.at - from.at > innerHeight * 1.6
   const width = mix(from.width, to.width) * (isLong ? 1 - 0.72 * Math.sin(Math.PI * t) : 1)
   const x = mix(from.x, to.x) - width / 2
   const y = mix(from.y, to.y) - width / 2
@@ -48,6 +56,11 @@ function placeDot() {
   const turn = to.isPlate ? (t - 1) * 420 : from.isPlate ? t * 420 : 0
   plate.style.opacity = clamp(plateness)
   plate.style.transform = `rotate(${turn}deg)`
+
+  // On the binoculars it opens up and shows the view.
+  const openness = to.isEye ? (t - 0.74) / 0.26 : from.isEye ? 1 - t * 4 : 0
+  if (to.isEye && !moverView.src) moverView.src = view.src
+  moverEye.style.setProperty('--open', ease(clamp(openness)))
 }
 
 function queueDot() {
@@ -137,6 +150,49 @@ async function play(button) {
 for (const button of moveButtons) {
   button.addEventListener('pointerenter', () => load(button.dataset.move))
   button.addEventListener('click', () => play(button))
+}
+
+// The binoculars: each button points them at something else.
+const looks = {
+  mbs: {
+    alt: 'Marina Bay Sands at night, seen through the eyepiece',
+    seen: '12 km away, at 47 times power.',
+  },
+  moon: {
+    alt: 'The Moon, seen through the eyepiece',
+    seen: 'Lit from NASA elevation data.',
+  },
+  birds: {
+    alt: 'Kingfishers on a branch, seen through the eyepiece',
+    seen: 'Photo taken in Singapore by Samuel Lee on iNaturalist (CC BY 4.0), edited.',
+  },
+  orion: {
+    alt: 'The Orion Nebula, seen through the eyepiece',
+    seen: 'It gets brighter as your eyes get used to the dark.',
+  },
+}
+const lookButtons = findAll('[data-look]')
+let latestLook = 0
+
+async function look(name) {
+  const id = ++latestLook
+  const src = `images/bt-${name}.webp`
+  lookButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.look === name))
+  find('[data-seen]').textContent = looks[name].seen
+  find('[data-open]').href = `giant-bt/?look=${name}`
+  page.classList.add('blink')
+  const picture = new Image()
+  picture.src = src
+  const faded = new Promise(done => setTimeout(done, 180))
+  await Promise.all([picture.decode().catch(() => {}), faded])
+  if (id !== latestLook) return
+  view.src = moverView.src = src
+  view.alt = looks[name].alt
+  page.classList.remove('blink')
+}
+
+for (const button of lookButtons) {
+  button.addEventListener('click', () => look(button.dataset.look))
 }
 
 // The bar: the same plate sums as Strength Block, on a 20 kg bar.

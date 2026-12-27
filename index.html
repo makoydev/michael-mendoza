@@ -6,7 +6,7 @@
     <title>Michael Mendoza: apps and games made with AI</title>
     <meta
       name="description"
-      content="I make apps and games with AI. See Kage Chronicles, a turn-based ninja RPG, and Strength Block, a workout log."
+      content="I make apps and games with AI. See Kage Chronicles, a turn-based ninja RPG, Strength Block, a workout log, and a giant binocular simulator."
     />
     <meta name="theme-color" content="#e9eef1" />
     <link rel="canonical" href="https://makoydev.github.io/michael-mendoza/" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Michael Mendoza" />
     <meta
       property="og:description"
-      content="I make apps and games with AI. See Kage Chronicles, a turn-based ninja RPG, and Strength Block, a workout log."
+      content="I make apps and games with AI. See Kage Chronicles, a turn-based ninja RPG, Strength Block, a workout log, and a giant binocular simulator."
     />
     <meta
       property="og:image"
@@ -59,13 +59,16 @@
             <circle cx="500" cy="500" r="92" fill="none" stroke="#9e1b0a" stroke-width="16" />
           </g>
         </svg>
+        <div class="d-eye"><img alt="" width="1200" height="1200" /></div>
       </div>
       <header>
         <section class="d-hero" id="top">
           <nav class="d-nav z" aria-label="Projects">
             <a class="home" href="#top">Apps and games</a>
             <div>
-              <a href="#kage">Kage Chronicles</a><a href="#strength">Strength Block</a
+              <a href="#kage">Kage<span> Chronicles</span></a
+              ><a href="#strength">Strength<span> Block</span></a
+              ><a href="#giant-bt">Giant BT</a
               ><a class="gh" href="https://github.com/makoydev" target="_blank" rel="noopener"
                 >GitHub</a
               >
@@ -84,7 +87,7 @@
             ><span aria-hidden="true">Mendoza</span>
           </h1>
           <div class="d-sub z">
-            <p>I make apps and games with AI. Here are the first two.</p>
+            <p>I make apps and games with AI. Here are the first three.</p>
             <a href="#kage">See the work</a>
           </div>
         </section>
@@ -330,6 +333,72 @@
               </div>
               <h3>Deadlift</h3>
               <p>No video to load, so the demos work offline.</p>
+            </div>
+          </div>
+        </section>
+        <section class="d-bt" id="giant-bt" aria-labelledby="bt-title">
+          <div class="bg"></div>
+          <h2 class="z" id="bt-title">Giant BT <small>simulator</small></h2>
+          <div class="d-view">
+            <div class="anchor still" data-a="1" data-eye="1">
+              <svg class="d-svg" viewBox="-60 -60 1120 1120" aria-hidden="true">
+                <circle cx="500" cy="500" r="500" fill="#f2371f" />
+              </svg>
+              <div class="d-eye">
+                <img
+                  src="images/bt-mbs.webp"
+                  alt="Marina Bay Sands at night, seen through the eyepiece"
+                  width="1200"
+                  height="1200"
+                  loading="lazy"
+                  data-view="1"
+                />
+              </div>
+            </div>
+            <div class="d-point z">
+              <p>
+                Stand behind a pair of giant binoculars on a Singapore night, then lean in. BT is
+                short for binocular telescope.
+              </p>
+              <div class="d-looks z" role="group" aria-label="Where to point the binoculars">
+                <button type="button" data-look="mbs" aria-pressed="true">Marina Bay Sands</button
+                ><button type="button" data-look="moon" aria-pressed="false">The Moon</button
+                ><button type="button" data-look="birds" aria-pressed="false">Kingfishers</button
+                ><button type="button" data-look="orion" aria-pressed="false">Orion Nebula</button>
+              </div>
+              <p class="d-seen z" data-seen="1" aria-live="polite">
+                12 km away, at 47 times power.
+              </p>
+            </div>
+          </div>
+          <div class="d-bench">
+            <img
+              src="images/bt-binoculars.webp"
+              alt="White giant binoculars on a tripod, facing Marina Bay Sands at night"
+              width="1600"
+              height="1000"
+              loading="lazy"
+            />
+            <div class="d-bcopy z">
+              <h3>Try 51 real eyepieces</h3>
+              <p>
+                Swap them from the case and twist the focus. Or put a different one in each side and
+                compare.
+              </p>
+              <p class="note">
+                Power and field of view are calculated from published numbers. Glare and edge blur
+                are estimates from reviews. Made with Claude.
+              </p>
+              <div class="d-cta">
+                <a class="btn w" href="giant-bt/" data-open="1">Look through them</a
+                ><a
+                  class="btn l"
+                  href="https://github.com/makoydev/michael-mendoza/tree/main/giant-bt"
+                  target="_blank"
+                  rel="noopener"
+                  >View the code</a
+                >
+              </div>
             </div>
           </div>
         </section>
