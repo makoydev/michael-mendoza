@@ -27,6 +27,8 @@ If someone's device asks for less motion, the circle doesn't travel. Every stop 
 
 It has its own link: <https://makoydev.github.io/michael-mendoza/giant-bt/>. Add `?look=moon` to choose what it points at first: `mbs`, `moon`, `birds`, `orion`, `pleiades` or `jupiter`.
 
+The view opens life size on a laptop: the Moon covers as much of your sight as it does at the real eyepiece, so the circle runs past the edges and you drag to look around it. "Show whole circle" shrinks it to fit. Browsers can't tell how wide a screen is, so the size starts from a guess, and "Set your screen" fixes it with a bank card and your distance from the screen.
+
 Power, field of view and brightness are calculated from published numbers. Glare, edge blur and ghost reflections are estimates from reviews.
 
 ## Credits
