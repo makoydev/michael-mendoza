@@ -15,11 +15,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body data-mode="bench">
-<canvas id="view" tabindex="0" aria-label="View through the binoculars. Drag or use the arrow keys to aim. Plus and minus change the eyepiece. F and G turn the focus."></canvas>
+<canvas id="view" tabindex="0" aria-label="View through the binoculars. Drag or use the arrow keys to aim. Plus and minus change the eyepiece. F and G turn the focus. L switches between life size and the whole circle."></canvas>
 
 <header>
   <h1>Giant BT simulator</h1>
   <a id="home" href="../">Michael Mendoza</a>
+  <button id="life" type="button">Show life size</button>
   <button id="back" type="button" hidden>Step back</button>
   <button id="notes" type="button">Notes</button>
 </header>
@@ -29,8 +30,9 @@
 
 <section id="panel" aria-label="What is in the binoculars">
   <div id="slots"></div>
+  <p id="scale"> <button class="setscreen" type="button">Set your screen</button></p>
   <button id="compare" type="button" aria-pressed="false">Compare two</button>
-  <label id="away">Distance <select id="far"><option value="3000">3 km</option><option value="5000">5 km</option><option value="8000">8 km</option><option value="12000" selected>12 km</option></select></label>
+  <label id="away">Distance <select id="far"><option value="2200">2.2 km</option><option value="3000">3 km</option><option value="5000">5 km</option><option value="8000">8 km</option><option value="12000" selected>12 km</option></select></label>
 </section>
 
 <div id="focus" role="slider" tabindex="0" aria-label="Focus" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><span>Focus</span></div>
@@ -41,13 +43,23 @@
   <form method="dialog"><button aria-label="Close notes">Close</button></form>
   <h2 id="ah">What is real, and what is a guess</h2>
   <p><b>Calculated.</b> Power, true field, exit pupil and brightness come from published numbers, for 82 mm of aperture and 470 mm of focal length. The circle is drawn to scale, so 100 degrees really is that much bigger than 70.</p>
+  <p><b>Life size.</b> A 70 degree view is far wider than any laptop, so a whole circle on a screen looks several times smaller than the real thing. Life size makes the Moon or a tower cover as much of your sight as it does at the eyepiece, and you see one part of the circle at a time. It depends on your screen and how far away you sit. <button class="setscreen" type="button">Set your screen</button></p>
   <p><b>Estimated.</b> Glow around lights, softness at the edge and ghost reflections follow owners' and magazine reviews, tuned by eye. If yours looks different, trust yours.</p>
   <p><b>Drawn.</b> Marina Bay Sands is a 3D model in real proportions, not a photo. The bay in front looks deeper than it would from that far away. The Orion glow and Jupiter are painted from how they look in an 82 mm, and the four stars at Orion's heart sit a little further apart than they should so that a screen can split them. The binoculars and eyepieces are close to their real sizes but simplified.</p>
   <p><b>Getting used to the dark.</b> Faint things grow for about fifteen seconds after you leave a bright view. Real eyes take twenty minutes or more.</p>
   <h3>Keys</h3>
-  <p>Arrows aim. Plus and minus move along the case. F and G turn the focus. C compares two. Enter leans in and Escape steps back.</p>
+  <p>Arrows aim. Plus and minus move along the case. F and G turn the focus. C compares two. L switches between life size and the whole circle. Enter leans in and Escape steps back.</p>
   <h3>Credits</h3>
   <p>The Moon is lit from NASA LOLA elevation data over the USGS Clementine map. The kingfishers were photographed in Singapore by Samuel Lee on iNaturalist (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), with the surroundings extended. Star positions are from the HYG catalogue by Astronexus (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). 3D by three.js (MIT). Eyepiece names belong to their makers.</p>
+</dialog>
+<dialog id="size" aria-labelledby="sh">
+  <form method="dialog"><button>Done</button></form>
+  <h2 id="sh">Set your screen</h2>
+  <p id="cardhow"></p>
+  <div id="card" aria-hidden="true"><i></i></div>
+  <label for="cardsize">Size of the outline</label><input id="cardsize" type="range" min="1.1" max="2.4" step="0.004">
+  <label for="dist">From your eyes to the screen <output id="distout"></output></label><input id="dist" type="range" min="15" max="150" step="1">
+  <button id="forget" type="button">Go back to the guess</button>
 </dialog>
 <script src="lib/three.min.js"></script><script src="data/eyepieces.js"></script><script src="data/stars.js"></script>
 <script src="city.js"></script><script src="sky.js"></script><script src="optics.js"></script><script src="bench.js"></script><script src="app.js"></script>

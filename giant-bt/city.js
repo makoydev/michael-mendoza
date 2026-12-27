@@ -74,7 +74,12 @@ void main(){
     if(hotel){ // the planted balconies and glass rails give each floor a faint lower band
       float rail=smoothstep(.34,.30,f.y)*smoothstep(.08,.12,f.y)*(1.-far);c*=1.-.34*rail;
       float edge=smoothstep(1.4,.0,min(vU.x,vI.z-vU.x));c=mix(c,vec3(.7,.68,.68)*amb*2.4,edge*.9);
-      c+=vec3(.20,.17,.15)*exp(-(191.-vP.y)/7.)*.55;}
+      // from close by: a thin bar down the middle of each window, a handrail, and streaks on the floor edges
+      float close_=smoothstep(.05,.012,px.x),bar=line(g.x*2.,.022,px.x*2.)*close_,hand=smoothstep(.012,.004,abs(f.y-.335))*close_;
+      c*=1.-.55*bar*(1.-mv);c=mix(c,vec3(.62,.6,.58)*amb*2.2+c*.35,hand*.8);c*=1.-.22*close_*mh*vn(vec2(vU.x*2.6,vU.y*.7));
+      // the light spilling down from the SkyPark lands on the frame, and hardly shows on the glass
+      float catch_=mix(.10+.62*max(mh,mv*.55)+.10*rail+.35*hand,.42,far);
+      c+=vec3(.20,.17,.15)*exp(-(191.-vP.y)/7.)*catch_*(1.-.25*close_*vn(vU*vec2(1.7,.5)));}
     else{float crown=smoothstep(4.,.0,vI.z>0.?abs(vP.y-sd*300.)-1.:9.);c+=vec3(.0);}
   }else if(kind<1.5){
     // the narrow end of a tower: pale cladding, washed from below, with one column of corridor windows
@@ -147,12 +152,12 @@ void main(){vec2 q=vQ;float s=vL.x*61.;q.x+=.012*sin(time*.9+s)*q.y;float a;floa
 
 const LAMP_VERT = `
 attribute vec3 at;attribute vec4 glow; // colour, and a blink phase (0 = steady)
-uniform float px,time,gain;varying vec2 vQ;varying vec3 vC;
+uniform vec2 px;uniform float time,gain;varying vec2 vQ;varying vec3 vC;
 void main(){float on=glow.w>0.?.05+.95*smoothstep(.6,.85,sin(time*2.1+glow.w*6.)):1.;vC=glow.rgb*on*gain;vQ=position.xy*2.;vec4 c=projectionMatrix*modelViewMatrix*vec4(at,1.);c.xy+=position.xy*2.*px*c.w;gl_Position=c;}`;
 const LAMP_FRAG = `varying vec2 vQ;varying vec3 vC;void main(){float d=dot(vQ,vQ);gl_FragColor=vec4(vC*exp(-d*4.5),1.);}`;
 
 const SKY_FRAG = NOISE + `
-varying vec2 vQ;uniform vec2 aim;uniform float half_,time,haze,flip;
+varying vec2 vQ;uniform vec2 aim,half_;uniform float time,haze,flip;
 void main(){vec2 p=aim+vQ*half_;p.y*=flip;float y=p.y;
   float cl=fbm(vec2(p.x/620.+time*.0016,y/210.+3.));float cl2=fbm(vec2(p.x/230.-time*.002,y/70.));
   vec3 c=mix(vec3(.0138,.0083,.0054),vec3(.0030,.0028,.0042),smoothstep(10.,420.,y));
@@ -162,7 +167,7 @@ void main(){vec2 p=aim+vQ*half_;p.y*=flip;float y=p.y;
 
 const WATER_VERT = `varying vec4 vS;varying vec3 vP;void main(){vP=position;vS=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vS;}`;
 const WATER_FRAG = NOISE + `
-varying vec4 vS;varying vec3 vP;uniform sampler2D mirror;uniform float time,span; // span: metres across the picture
+varying vec4 vS;varying vec3 vP;uniform sampler2D mirror;uniform float time;uniform vec2 span; // span: metres across the picture
 float rip(vec2 p){return (vn(p)+.6*vn(mat2(1.7,.5,-.6,1.9)*p+3.1)+.35*vn(mat2(3.3,-1.2,1.1,3.5)*p+7.7))/1.95-.5;}
 void main(){vec2 uv=vS.xy/vS.w*.5+.5;float y=-vP.y;
   // the bay is seen at a very low angle, so ripples close up towards the far shore
@@ -319,27 +324,28 @@ window.City = class {
     const shared = { eye: { value: this.dir }, right: { value: this.right }, time: { value: 0 }, haze: { value: .2 }, life: { value: 1 } };
     this.u = shared; this.scene = new T.Scene(); this.group = new T.Group(); this.camera = new T.PerspectiveCamera(1, 1, 10, 20000);
     const mat = (vertexShader, fragmentShader, uniforms, more) => new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...shared, ...uniforms }, side: T.DoubleSide, ...more });
-    this.lampMat = mat(LAMP_VERT, LAMP_FRAG, { px: { value: .01 }, gain: { value: 4 } }, { blending: T.AdditiveBlending, depthWrite: false, transparent: true });
+    this.lampMat = mat(LAMP_VERT, LAMP_FRAG, { px: { value: new T.Vector2() }, gain: { value: 4 } }, { blending: T.AdditiveBlending, depthWrite: false, transparent: true });
     const stone = mat(VERT, FRAG), solid = new T.Mesh(parts.solid, stone); solid.frustumCulled = false;
     this.boat = new T.Group(); const hull = new T.Mesh(parts.boat, stone); hull.frustumCulled = false; this.boat.add(hull, instanced(parts.row, 7, [['at', 3], ['glow', 4]], this.lampMat)); this.plane = instanced(parts.plane, 7, [['at', 3], ['glow', 4]], this.lampMat); this.group.add(this.boat, this.plane);
     this.group.add(solid, instanced(parts.trees, 7, [['spot', 4], ['look', 3]], mat(TREE_VERT, TREE_FRAG)));
     const lamps = instanced(parts.lamps, 7, [['at', 3], ['glow', 4]], this.lampMat); lamps.renderOrder = 5; this.group.add(lamps);
-    this.sky = new T.Mesh(new T.PlaneGeometry(2, 2), mat(FULL_VERT, SKY_FRAG, { aim: { value: new T.Vector2() }, half_: { value: 1 }, flip: { value: 1 } }, { depthTest: false, depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = -10;
+    this.sky = new T.Mesh(new T.PlaneGeometry(2, 2), mat(FULL_VERT, SKY_FRAG, { aim: { value: new T.Vector2() }, half_: { value: new T.Vector2(1, 1) }, flip: { value: 1 } }, { depthTest: false, depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = -10;
     const wide = new T.PlaneGeometry(6000, 900); wide.translate(0, -450, 141);
-    this.water = new T.Mesh(wide, mat(WATER_VERT, WATER_FRAG, { mirror: { value: null }, span: { value: 1 } })); this.water.frustumCulled = false;
+    this.water = new T.Mesh(wide, mat(WATER_VERT, WATER_FRAG, { mirror: { value: null }, span: { value: new T.Vector2(1, 1) } })); this.water.frustumCulled = false;
     this.scene.add(this.sky, this.group, this.water);
   }
-  // aim is in metres across and up at the hotel; tf is the true field in degrees; far is the distance in metres
-  render(renderer, target, mirror, { aim, tf, far, time, still }) {
+  // aim is in metres across and up at the hotel; tf is the true field in degrees; far is the distance in metres;
+  // win is the part of the field to draw: its middle and half-size, where 1 is the field stop
+  render(renderer, target, mirror, { aim, tf, win = [0, 0, 1, 1], far, time, still }) {
     const half = Math.tan(tf / 2 * Math.PI / 180) * far, c = this.camera, at = this.right.clone().multiplyScalar(aim[0]).add(V3(0, aim[1], 0));
-    c.fov = tf; c.near = Math.max(10, far - 1200); c.far = far + 5000; c.position.copy(at).addScaledVector(this.dir, far); c.lookAt(at); c.updateProjectionMatrix();
+    c.fov = tf; c.near = Math.max(10, far - 1200); c.far = far + 5000; c.position.copy(at).addScaledVector(this.dir, far); c.lookAt(at); c.setViewOffset(2, 2, win[0] - win[2] + 1, 1 - win[1] - win[3], 2 * win[2], 2 * win[3]);
     this.u.time.value = time; this.u.haze.value = far / 8000 * .22; this.u.life.value = still ? 0 : 1;
-    this.sky.material.uniforms.aim.value.set(aim[0], aim[1]); this.sky.material.uniforms.half_.value = half;
-    this.lampMat.uniforms.px.value = Math.max(2.6 / target.width, .55 / half); this.lampMat.uniforms.gain.value = 13;
+    this.sky.material.uniforms.aim.value.set(aim[0] + win[0] * half, aim[1] + win[1] * half); this.sky.material.uniforms.half_.value.set(half * win[2], half * win[3]);
+    this.lampMat.uniforms.px.value.set(Math.max(2.6 / target.width, .55 / half / win[2]), Math.max(2.6 / target.height, .55 / half / win[3])); this.lampMat.uniforms.gain.value = 13;
     this.boat.position.x = still ? 40 : 420 - (time * 5.5 + 260) % 900; const fly = (time * 62 + 500) % 9000; this.plane.position.set(still ? 9999 : -1600 + fly, 330 - fly * .035, -700);
     // first the town upside down, for the bay to mirror
-    if (aim[1] - half < 2) { this.water.visible = false; this.group.scale.y = -1; this.sky.material.uniforms.flip.value = -1; renderer.setRenderTarget(mirror); renderer.clear(); renderer.render(this.scene, c); this.group.scale.y = 1; this.sky.material.uniforms.flip.value = 1; this.water.visible = true; }
-    this.water.material.uniforms.mirror.value = mirror.texture; this.water.material.uniforms.span.value = half * 2;
+    if (aim[1] + (win[1] - win[3]) * half < 2) { this.water.visible = false; this.group.scale.y = -1; this.sky.material.uniforms.flip.value = -1; renderer.setRenderTarget(mirror); renderer.clear(); renderer.render(this.scene, c); this.group.scale.y = 1; this.sky.material.uniforms.flip.value = 1; this.water.visible = true; }
+    this.water.material.uniforms.mirror.value = mirror.texture; this.water.material.uniforms.span.value.set(half * 2 * win[2], half * 2 * win[3]);
     renderer.setRenderTarget(target); renderer.clear(); renderer.render(this.scene, c);
   }
 };

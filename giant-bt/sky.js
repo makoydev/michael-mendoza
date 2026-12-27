@@ -3,7 +3,7 @@
 (() => {
 const T = THREE;
 const FRAG = NOISE + `
-varying vec2 vQ;uniform vec2 aim;uniform float half_,time,dark,lum;uniform sampler2D pic;uniform vec2 picPx;
+varying vec2 vQ;uniform vec2 aim,half_;uniform float time,dark,lum;uniform sampler2D pic;uniform vec2 picPx;
 float ring(vec2 p,vec2 c,float r,float w){float d=(length(p-c)-r)/w;return exp(-d*d);}
 void main(){vec2 p=aim+vQ*half_;vec3 c;
 #if KIND == 0
@@ -46,7 +46,7 @@ void main(){vec2 p=aim+vQ*half_;vec3 c;
 #endif
   gl_FragColor=vec4(c,1.);}`;
 const STAR_VERT = `
-attribute vec3 at;attribute vec4 glow;uniform vec2 aim;uniform float half_,px,time,gain,twinkle;varying vec2 vQ;varying vec3 vC;
+attribute vec3 at;attribute vec4 glow;uniform vec2 aim,half_,px;uniform float time,gain,twinkle;varying vec2 vQ;varying vec3 vC;
 void main(){float s=glow.w;float k=1.+twinkle*(.30*sin(time*(5.+s*4.)+s*40.)+.18*sin(time*(11.+s*7.)+s*9.));vC=glow.rgb*gain*k;vQ=position.xy*2.;
 gl_Position=vec4((at.xy-aim)/half_+position.xy*2.*px,0.,1.);}`;
 const STAR_FRAG = 'varying vec2 vQ;varying vec3 vC;void main(){float d=dot(vQ,vQ);gl_FragColor=vec4(vC*exp(-d*5.),1.);}';
@@ -67,15 +67,16 @@ window.Heavens = class {
     this.kinds = { moon: 0, birds: 1, orion: 2, pleiades: 3, jupiter: 4 }; this.scenes = {};
     const blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
     for (const k in this.kinds) {
-      const s = new T.Scene(), u = { aim: { value: new T.Vector2() }, half_: { value: 1 }, time: { value: 0 }, dark: { value: 0 }, lum: { value: 1 }, pic: { value: pictures[k] || blank }, picPx: { value: new T.Vector2(1, 1) }, px: { value: .01 }, gain: { value: 1 }, twinkle: { value: 1 } };
+      const s = new T.Scene(), u = { aim: { value: new T.Vector2() }, half_: { value: new T.Vector2(1, 1) }, time: { value: 0 }, dark: { value: 0 }, lum: { value: 1 }, pic: { value: pictures[k] || blank }, picPx: { value: new T.Vector2(1, 1) }, px: { value: new T.Vector2() }, gain: { value: 1 }, twinkle: { value: 1 } };
       const back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ defines: { KIND: this.kinds[k] }, vertexShader: FULL_VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false })); back.frustumCulled = false; s.add(back);
       if (fields[k]) { const m = instanced(new Float32Array(fields[k]), 7, [['at', 3], ['glow', 4]], new T.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: u, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true })); m.renderOrder = 2; s.add(m); }
       this.scenes[k] = { s, u };
     }
     this.camera = new T.Camera();
   }
-  render(renderer, target, kind, { aim, tf, time, dark, lum, star, still }) {
-    const { s, u } = this.scenes[kind]; u.aim.value.set(...aim); u.half_.value = tf / 2; u.time.value = still ? 0 : time; u.dark.value = dark; u.lum.value = lum; u.px.value = Math.max(2.5 / target.width, .0032); u.gain.value = star; u.twinkle.value = still ? 0 : 1;
+  render(renderer, target, kind, { aim, tf, win = [0, 0, 1, 1], time, dark, lum, star, still }) {
+    const { s, u } = this.scenes[kind]; const r = tf / 2; u.aim.value.set(aim[0] + win[0] * r, aim[1] + win[1] * r); u.half_.value.set(win[2] * r, win[3] * r); u.time.value = still ? 0 : time; u.dark.value = dark; u.lum.value = lum; // a star is a point, so when only part of the field fills the screen it is drawn finer
+    const dot = Math.max(.0011, .0034 * Math.min(1, win[2] / 1.05) ** 1.3); u.px.value.set(Math.max(2.5 / target.width, dot / win[2]), Math.max(2.5 / target.height, dot / win[3])); u.gain.value = star; u.twinkle.value = still ? 0 : 1;
     renderer.setRenderTarget(target); renderer.clear(); renderer.render(s, this.camera);
   }
 };
