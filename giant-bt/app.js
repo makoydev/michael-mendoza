@@ -14,11 +14,11 @@ const st = { mode: 'bench', place: 'mbs', eps: ['xw-10', 'svb-15'], two: false, 
 try { Object.assign(st, JSON.parse(localStorage.getItem('giant-bt') || '{}'), { mode: 'bench', focus: 0 }); } catch { /* a private window simply starts fresh */ }
 const asked = new URLSearchParams(location.search).get('look'); if (Object.hasOwn(PLACES, asked)) st.place = asked; // a link can choose what to look at first
 if (!PLACES[st.place]) st.place = 'mbs'; st.eps = st.eps.map((e, i) => EP[e] ? e : ['xw-10', 'svb-15'][i]);
-const keep = () => { try { localStorage.setItem('giant-bt', JSON.stringify({ place: st.place, eps: st.eps, two: st.two, far: st.far, life: st.life, screens: st.screens })); } catch { /* nothing to do */ } };
+const keep = () => { try { localStorage.setItem('giant-bt', JSON.stringify({ place: st.place, eps: st.eps, two: st.two, far: st.far, screens: st.screens })); } catch { /* nothing to do */ } };
 
 // from close by, the middle of the view would be the gap between two towers, so it opens on the rooms under the SkyPark instead
 const startOf = id => id === 'mbs' && st.far <= 3000 ? [40, 189] : PLACES[id].start.slice();
-st.life ??= innerWidth > 760 && innerHeight > 520;                     // a phone is too small a window to start life size
+st.life = false;                                                       // it always opens on the whole circle; life size is a choice
 if (!st.screens || typeof st.screens !== 'object') st.screens = {};
 
 let gl, optics, city, heavens, bench, W = 0, H = 0, ratio = 1, quality = 1, ready = false;
@@ -147,7 +147,7 @@ function open(i, from = .055, seconds = .9) { const l = lens[i], a = Math.random
   // the black clears first, then a hand finds focus, runs past it a little and comes back
   move(seconds * .7, t => { l.open = t; l.slip = far.map(v => v * (1 - t)); }, null, out); move(seconds * 1.5, t => { l.blur = Math.abs(from * Math.pow(1 - t, 1.6) * Math.cos(t * 5.2)); }, () => { l.blur = 0; }, t => t); }
 function leanIn() { if (leanTo === 1 || !ready) return; leanTo = 1; clearTimeout(auto); st.mode = 'eye'; root.dataset.mode = 'lean'; lens.forEach(l => { l.open = 0; });
-  move(1.7, t => { lean = Math.min(.9999, t); }, () => { lean = 1; root.dataset.mode = 'eye'; $('back').hidden = false; open(0, .07, 1.2); if (st.two) open(1, .07, 1.2); if (st.life) setTimeout(() => { if (leanTo && st.life) grow(1, 1.9); }, calm.matches ? 0 : 900); if (!hinted) { hinted = true; setTimeout(() => say(matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap an eyepiece to swap it in.' : st.life ? 'Drag to look around. At the black rim, keep dragging and the binoculars move.' : 'Drag to look around. Click an eyepiece to swap it in.', 6000), 1500); } }); show(); }
+  move(1.7, t => { lean = Math.min(.9999, t); }, () => { lean = 1; root.dataset.mode = 'eye'; $('back').hidden = false; open(0, .07, 1.2); if (st.two) open(1, .07, 1.2); if (st.life) setTimeout(() => { if (leanTo && st.life) grow(1, 1.9); }, calm.matches ? 0 : 900); if (!hinted) { hinted = true; setTimeout(() => say(matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap an eyepiece to swap it in.' : 'Drag to look around. Click an eyepiece to swap it in.', 6000), 1500); } }); show(); }
 function leanOut() { if (!leanTo) return; leanTo = 0; move(.35, t => { lens.forEach(l => { l.open = Math.min(l.open, 1 - t); }); }, () => { grow(0, .001); zoom = 0; zooming = false; gaze = [0, 0]; lean = .9999; st.mode = 'bench'; root.dataset.mode = 'bench'; $('back').hidden = true; move(1.4, t => { lean = .9999 * (1 - t); }, () => { lean = 0; }); $('lean').focus({ preventScroll: true }); }); }
 function pick(id) { const i = st.two ? st.slot : 0; if (st.eps[i] === id) return; st.focus = 0; turnTo(); const put = () => { st.eps[i] = id; seat(); show(); keep(); shove(0, 0); dirty = true; };
   if (lean < 1) { put(); return; } const l = lens[i], a = Math.random() * 6.28; move(.24, t => { l.open = 1 - t; l.slip = [Math.cos(a) * t * .5, Math.sin(a) * t * .5]; }, () => { put(); open(i); }); }
@@ -155,7 +155,8 @@ function point(id) { if (st.place === id) { aim = startOf(id); gaze = [0, 0]; pu
   if (lean < 1) { go(); return leanIn(); } move(.3, t => { lens.forEach(l => { l.open = 1 - t; }); }, () => { go(); open(0, .05); if (st.two) open(1, .05); if (PLACES[id].faint) setTimeout(() => say('Give your eyes a few seconds to get used to the dark.'), 900); }); }
 function compare() { st.two = !st.two; st.slot = st.two ? 1 : 0; seat(); show(); keep(); if (st.two) { lens[1].open = 0; open(1); shove(0, 0); if (W > 760) say('One eyepiece in each side. Pick a side, then pick its eyepiece.', 5200); } dirty = true; }
 function life(on = !st.life) { st.life = on; push = [0, 0]; if (lean >= 1) { lens.forEach(l => { l.size = null; }); grow(on ? 1 : 0); } show(); keep(); dirty = true;
-  if (W <= 760) say(on ? 'As big as the real view, from ' + Math.round(viewer().dist) + ' cm away.' : 'The whole circle, about ' + smaller() + ' times smaller than the real view.'); }
+  if (W <= 760) say(on ? 'As big as the real view, from ' + Math.round(viewer().dist) + ' cm away.' : 'The whole circle, about ' + smaller() + ' times smaller than the real view.');
+  else if (on) say('Drag to look around. At the black rim, keep dragging and the binoculars move.', 6000); }
 const smaller = () => { const n = lifeDeg() * 35 / fitted()[0].r70; return n >= 3 ? n.toFixed(0) : n.toFixed(1); };
 const seat = () => bench.fit(EP[st.eps[0]], EP[st.eps[st.two ? 1 : 0]]);
 let turn = 0; const turnTo = () => { $('focus').style.setProperty('--turn', (turn % 8).toFixed(1)); $('focus').setAttribute('aria-valuenow', Math.round(st.focus)); $('focus').setAttribute('aria-valuetext', Math.abs(st.focus) < 3 ? 'Sharp' : 'Out of focus by ' + Math.round(Math.abs(st.focus))); };
